@@ -29,10 +29,21 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             && !empty($admin['email'])
             && hash_equals(strtolower($admin['email']), $email)
         ) {
-            $resetToken = generate_password_reset_token((int) $admin['id']);
+            $rateLimit = db()->prepare(
+                'SELECT COUNT(*)
+                 FROM password_reset_tokens
+                 WHERE admin_user_id = ?
+                   AND created_at >= DATE_SUB(NOW(), INTERVAL 1 HOUR)'
+            );
+            $rateLimit->execute([(int) $admin['id']]);
 
-            if ($resetToken !== '' && !send_password_reset_email($admin['username'], $admin['email'], $resetToken)) {
-                error_log('DEVSMW password reset email could not be sent for admin #' . (int) $admin['id']);
+            // Limit reset emails to three requests per account per hour.
+            if ((int) $rateLimit->fetchColumn() < 3) {
+                $resetToken = generate_password_reset_token((int) $admin['id']);
+
+                if ($resetToken !== '' && !send_password_reset_email($admin['username'], $admin['email'], $resetToken)) {
+                    error_log('DEVSMW password reset email could not be sent for admin #' . (int) $admin['id']);
+                }
             }
         }
 

@@ -162,15 +162,40 @@ function generate_password_reset_token(int $adminUserId): string
     $token = bin2hex(random_bytes(32));
     $tokenHash = hash('sha256', $token);
 
+    $pdo = db();
+
     try {
-        $stmt = db()->prepare(
+        $pdo->beginTransaction();
+
+        // Serialize token issuance for this account so concurrent requests
+        // cannot leave multiple newly-created links active.
+        $lock = $pdo->prepare('SELECT id FROM admin_users WHERE id = ? FOR UPDATE');
+        $lock->execute([$adminUserId]);
+        if (!$lock->fetch()) {
+            $pdo->rollBack();
+            return '';
+        }
+
+        // Keep only the newest outstanding reset link valid for this account.
+        $invalidate = $pdo->prepare(
+            'UPDATE password_reset_tokens
+             SET used_at = NOW()
+             WHERE admin_user_id = ? AND used_at IS NULL'
+        );
+        $invalidate->execute([$adminUserId]);
+
+        $stmt = $pdo->prepare(
             'INSERT INTO password_reset_tokens (token_hash, admin_user_id, expires_at)
              VALUES (?, ?, DATE_ADD(NOW(), INTERVAL 1 HOUR))'
         );
         $stmt->execute([$tokenHash, $adminUserId]);
+        $pdo->commit();
 
         return $token;
     } catch (Throwable $e) {
+        if ($pdo->inTransaction()) {
+            $pdo->rollBack();
+        }
         error_log('Failed to generate reset token: ' . $e->getMessage());
         return '';
     }

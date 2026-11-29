@@ -30,19 +30,55 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && !empty($token)) {
     } elseif (!$adminData) {
         $error = 'Invalid or expired reset token.';
     } else {
-        // Update password
-        $passwordHash = password_hash($newPassword, PASSWORD_DEFAULT);
-        $stmt = db()->prepare('UPDATE admin_users SET password_hash = ?, updated_at = NOW() WHERE id = ?');
-        $updateSuccess = $stmt->execute([$passwordHash, (int) $adminData['admin_user_id']]);
+        // Consume the token and update the password in one transaction so
+        // concurrent submissions cannot reuse the same reset link.
+        $pdo = db();
+        try {
+            $pdo->beginTransaction();
 
-        if ($updateSuccess) {
-            // Mark token as used
-            mark_reset_token_used($token);
-            audit_log('password_reset', 'admin_user', (int) $adminData['admin_user_id']);
-            $success = 'Password has been reset successfully. You can now log in with your new password.';
-            $adminData = null; // Clear form
-        } else {
-            $error = 'Failed to update password. Please try again.';
+            $consume = $pdo->prepare(
+                'UPDATE password_reset_tokens
+                 SET used_at = NOW()
+                 WHERE token_hash = ? AND used_at IS NULL AND expires_at > NOW()'
+            );
+            $consume->execute([hash('sha256', $token)]);
+
+            if ($consume->rowCount() !== 1) {
+                $pdo->rollBack();
+                $error = 'Invalid or expired reset token. Please request a new link.';
+                $adminData = null;
+            } else {
+                $passwordHash = password_hash($newPassword, PASSWORD_DEFAULT);
+                $update = $pdo->prepare(
+                    'UPDATE admin_users SET password_hash = ?, updated_at = NOW() WHERE id = ?'
+                );
+                $update->execute([$passwordHash, (int) $adminData['admin_user_id']]);
+
+                // Invalidate any other outstanding links for this account.
+                $invalidate = $pdo->prepare(
+                    'UPDATE password_reset_tokens
+                     SET used_at = NOW()
+                     WHERE admin_user_id = ? AND used_at IS NULL'
+                );
+                $invalidate->execute([(int) $adminData['admin_user_id']]);
+
+                $pdo->commit();
+
+                try {
+                    audit_log('password_reset', 'admin_user', (int) $adminData['admin_user_id']);
+                } catch (Throwable $auditError) {
+                    error_log('Failed to record password reset audit event: ' . $auditError->getMessage());
+                }
+
+                $success = 'Password has been reset successfully. You can now log in with your new password.';
+                $adminData = null;
+            }
+        } catch (Throwable $e) {
+            if ($pdo->inTransaction()) {
+                $pdo->rollBack();
+            }
+            error_log('DEVSMW password reset failed: ' . $e->getMessage());
+            $error = 'Failed to update password. Please request a new reset link.';
         }
     }
 }
