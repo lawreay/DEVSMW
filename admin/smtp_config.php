@@ -178,7 +178,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     <a class="brand" href="<?= e(site_url('admin/dashboard.php')) ?>">DEVSMW Admin</a>
     <nav>
         <a href="<?= e(site_url('admin/dashboard.php')) ?>">Dashboard</a>
-        <a href="<?= e(site_url('admin/logout.php')) ?>">Logout</a>
+        <form method="post" action="<?= e(site_url('admin/logout.php')) ?>" class="logout-form">
+            <?= csrf_field() ?>
+            <button type="submit" class="nav-button">Logout</button>
+        </form>
     </nav>
 </header>
 

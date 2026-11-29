@@ -2233,3 +2233,28 @@ body.directory-view {
         grid-template-columns: 92px 1fr 30px;
     }
 }
+
+
+/* Keep the CSRF-protected logout form visually consistent with nav links. */
+.topbar nav .logout-form {
+    display: inline;
+    margin: 0;
+}
+
+.topbar nav .nav-button {
+    background: transparent;
+    border: 0;
+    border-bottom: 2px solid transparent;
+    border-radius: 0;
+    color: var(--muted);
+    font-size: 0.92rem;
+    font-weight: 400;
+    padding: 8px 0;
+}
+
+.topbar nav .nav-button:hover {
+    background: transparent;
+    border-color: var(--accent);
+    color: var(--accent);
+    transform: none;
+}
