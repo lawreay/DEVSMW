@@ -40,7 +40,10 @@ $profiles = $stmt->fetchAll();
     <nav>
         <a href="<?= e(site_url('index.php')) ?>">Public site</a>
         <a href="<?= e(site_url('admin/change_password.php')) ?>">Password</a>
-        <a href="<?= e(site_url('admin/logout.php')) ?>">Logout</a>
+        <form method="post" action="<?= e(site_url('admin/logout.php')) ?>" class="logout-form">
+            <?= csrf_field() ?>
+            <button type="submit" class="nav-button">Logout</button>
+        </form>
     </nav>
 </header>
 <main class="page">
