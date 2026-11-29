@@ -21,7 +21,7 @@ Private projects are excluded from public profile pages. Only projects marked as
 
 ## Requirements
 
-- PHP 8.3 or newer
+- PHP 8.1 or newer (CI runs PHP 8.3)
 - MySQL or MariaDB
 - Apache with URL rewriting enabled (for the included `.htaccess` rules)
 
