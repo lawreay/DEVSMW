@@ -69,3 +69,8 @@
 <IfModule mod_autoindex.c>
     Options -Indexes
 </IfModule>
+
+# Block one-off maintenance scripts from public HTTP access.
+<FilesMatch "^(?:run_migration|check_schema)\.php$">
+    Require all denied
+</FilesMatch>
