@@ -3,7 +3,7 @@
 ## Requirements
 
 * WAMP
-* PHP 8.0 or newer
+* PHP 8.1 or newer
 * MySQL or MariaDB
 * PHP extensions: PDO, pdo_mysql, mbstring, and cURL
 
@@ -24,6 +24,14 @@ cmd /c '"C:\wamp64\bin\mysql\mysql8.4.7\bin\mysql.exe" -uroot < "database\schema
 ```
 
 If your local MySQL account requires a password, add the appropriate MySQL command-line option when importing the schema.
+
+For an existing database that was created before the administrator recovery-email field was added, apply the migration once:
+
+```bash
+mysql -u DB_USER -p DB_NAME < database/migrations/2026_11_29_admin_recovery_email.sql
+```
+
+Replace `DB_USER` and `DB_NAME` with the values from your private `.env` file. Fresh installations that import the current `database/schema.sql` do not need this migration.
 
 ## Application Configuration
 
