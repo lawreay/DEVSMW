@@ -167,6 +167,15 @@ function generate_password_reset_token(int $adminUserId): string
     try {
         $pdo->beginTransaction();
 
+        // Serialize token issuance for this account so concurrent requests
+        // cannot leave multiple newly-created links active.
+        $lock = $pdo->prepare('SELECT id FROM admin_users WHERE id = ? FOR UPDATE');
+        $lock->execute([$adminUserId]);
+        if (!$lock->fetch()) {
+            $pdo->rollBack();
+            return '';
+        }
+
         // Keep only the newest outstanding reset link valid for this account.
         $invalidate = $pdo->prepare(
             'UPDATE password_reset_tokens
