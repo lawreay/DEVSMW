@@ -19,6 +19,12 @@ Private projects are excluded from public profile pages. Only projects marked as
 * Markdown profile importer.
 * Documentation for project goals, phases, data rules, UI, privacy, and terms.
 
+## Requirements
+
+- PHP 8.3 or newer
+- MySQL or MariaDB
+- Apache with URL rewriting enabled (for the included `.htaccess` rules)
+
 ## Local Setup (WAMP)
 
 1. Start WAMP and make sure MySQL or MariaDB is running.
