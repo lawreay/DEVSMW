@@ -52,6 +52,8 @@
     Header set X-XSS-Protection "1; mode=block"
     # Prevent MIME type sniffing
     Header set X-Content-Type-Options "nosniff"
+    # Limit referrer details sent to other origins.
+    Header set Referrer-Policy "strict-origin-when-cross-origin"
     # Enable HSTS (only for HTTPS)
     # Header set Strict-Transport-Security "max-age=31536000; includeSubDomains"
 </IfModule>
