@@ -9,42 +9,34 @@ $success = '';
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     verify_csrf();
     $username = trim($_POST['username'] ?? '');
-    $email = trim($_POST['email'] ?? '');
+    $email = strtolower(trim($_POST['email'] ?? ''));
 
-    if (empty($username) || empty($email)) {
-        $error = 'Please enter both username and email address.';
+    if ($username === '' || !filter_var($email, FILTER_VALIDATE_EMAIL)) {
+        $error = 'Enter a valid username and email address.';
     } else {
-        // Find admin user
-        $stmt = db()->prepare('SELECT id, username, display_name FROM admin_users WHERE username = ? AND is_active = 1 LIMIT 1');
+        // Always return the same response so account existence is not disclosed.
+        $stmt = db()->prepare(
+            'SELECT id, username, email
+             FROM admin_users
+             WHERE username = ? AND is_active = 1
+             LIMIT 1'
+        );
         $stmt->execute([$username]);
         $admin = $stmt->fetch();
 
-        if (!$admin) {
-            // For security, don't reveal if user exists
-            $error = 'Username or email not found.';
-        } else {
-            // Verify email matches (assuming email is username@example.com or similar)
-            // In real scenario, you'd have email stored in admin_users table
-            // For now, we'll just send the reset link
-            
+        if (
+            $admin
+            && !empty($admin['email'])
+            && hash_equals(strtolower($admin['email']), $email)
+        ) {
             $resetToken = generate_password_reset_token((int) $admin['id']);
 
-            if (!empty($resetToken)) {
-                $mailSent = send_password_reset_email(
-                    $admin['username'],
-                    $email,
-                    $resetToken
-                );
-
-                if ($mailSent) {
-                    $success = 'Password reset link has been sent to your email. Check your inbox and follow the instructions.';
-                } else {
-                    $error = 'Failed to send reset email. Please try again later or contact support.';
-                }
-            } else {
-                $error = 'Failed to generate reset token. Please try again.';
+            if ($resetToken !== '' && !send_password_reset_email($admin['username'], $admin['email'], $resetToken)) {
+                error_log('DEVSMW password reset email could not be sent for admin #' . (int) $admin['id']);
             }
         }
+
+        $success = 'If the username and recovery email match an active account, a password reset link will be sent.';
     }
 }
 ?>

@@ -99,7 +99,9 @@ function update_smtp_config(array $config): bool
  */
 function send_password_reset_email(string $username, string $email, string $resetToken): bool
 {
-    $resetUrl = site_url('admin/reset-password.php?token=' . urlencode($resetToken));
+    $resetUrl = site_url('admin/reset_password.php?token=' . urlencode($resetToken));
+    $safeUsername = htmlspecialchars($username, ENT_QUOTES, 'UTF-8');
+    $safeResetUrl = htmlspecialchars($resetUrl, ENT_QUOTES, 'UTF-8');
 
     $subject = 'Reset Your DEVSMW Admin Password';
 
@@ -109,18 +111,18 @@ function send_password_reset_email(string $username, string $email, string $rese
     <div style="max-width: 600px; margin: 0 auto; padding: 20px;">
         <h2>Password Reset Request</h2>
         
-        <p>Hello <strong>$username</strong>,</p>
+        <p>Hello <strong>$safeUsername</strong>,</p>
         
         <p>You requested to reset your DEVSMW admin password. Click the button below to proceed:</p>
         
         <div style="text-align: center; margin: 30px 0;">
-            <a href="$resetUrl" style="background-color: #007bff; color: white; padding: 12px 30px; text-decoration: none; border-radius: 5px; display: inline-block;">
+            <a href="$safeResetUrl" style="background-color: #007bff; color: white; padding: 12px 30px; text-decoration: none; border-radius: 5px; display: inline-block;">
                 Reset Password
             </a>
         </div>
         
         <p>Or copy and paste this link in your browser:<br>
-        <code style="background: #f5f5f5; padding: 5px;">$resetUrl</code></p>
+        <code style="background: #f5f5f5; padding: 5px;">$safeResetUrl</code></p>
         
         <p><strong>Security Note:</strong> This link expires in 1 hour. If you didn't request this reset, please ignore this email.</p>
         
