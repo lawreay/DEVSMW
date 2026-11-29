@@ -7,16 +7,42 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     verify_csrf();
     $username = trim($_POST['username'] ?? '');
     $password = $_POST['password'] ?? '';
+    $ipAddress = $_SERVER['REMOTE_ADDR'] ?? '';
 
-    $admin = find_admin_by_username($username);
-    if ($admin && password_verify($password, $admin['password_hash'])) {
-        login_admin($admin);
-        audit_log('login', 'admin_user', (int) $admin['id']);
-        redirect('dashboard.php');
+    // Count recent failures from this IP, including failures for this username.
+    $attemptsQuery = db()->prepare(
+        "SELECT
+            COUNT(*) AS ip_attempts,
+            COALESCE(SUM(
+                CASE
+                    WHEN JSON_UNQUOTE(JSON_EXTRACT(after_json, '$.username')) = ? THEN 1
+                    ELSE 0
+                END
+            ), 0) AS username_attempts
+         FROM audit_logs
+         WHERE action = 'failed_login'
+           AND ip_address = ?
+           AND created_at >= DATE_SUB(NOW(), INTERVAL 15 MINUTE)"
+    );
+    $attemptsQuery->execute([$username, $ipAddress]);
+    $attempts = $attemptsQuery->fetch();
+
+    if (
+        (int) ($attempts['username_attempts'] ?? 0) >= 5
+        || (int) ($attempts['ip_attempts'] ?? 0) >= 20
+    ) {
+        $error = 'Too many failed attempts. Please wait 15 minutes before trying again.';
+    } else {
+        $admin = find_admin_by_username($username);
+        if ($admin && password_verify($password, $admin['password_hash'])) {
+            login_admin($admin);
+            audit_log('login', 'admin_user', (int) $admin['id']);
+            redirect('dashboard.php');
+        }
+
+        audit_log('failed_login', 'admin_user', null, null, ['username' => $username]);
+        $error = 'Invalid admin login.';
     }
-
-    audit_log('failed_login', 'admin_user', null, null, ['username' => $username]);
-    $error = 'Invalid admin login.';
 }
 ?>
 <!doctype html>
