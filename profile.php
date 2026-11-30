@@ -283,7 +283,6 @@ $initials = mb_strtoupper($initials ?: mb_substr($profile['github_username'], 0,
 
     (() => {
         const username = <?= json_encode($profile['github_username'], JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT) ?>;
-        const dot = document.getElementById('ghDot');
         const status = document.getElementById('ghStatus');
         const avatar = document.querySelector('.profile-view .avatar-mark');
         const followers = document.getElementById('followerCount');
@@ -297,7 +296,6 @@ $initials = mb_strtoupper($initials ?: mb_substr($profile['github_username'], 0,
                 return response.json();
             })
             .then((data) => {
-                dot?.classList.remove('loading');
                 if (status) status.textContent = 'Synced with GitHub';
                 if (followers && typeof data.followers === 'number') followers.textContent = data.followers;
                 if (repoCount && typeof data.public_repos === 'number') repoCount.textContent = data.public_repos;
@@ -310,8 +308,6 @@ $initials = mb_strtoupper($initials ?: mb_substr($profile['github_username'], 0,
                 }
             })
             .catch(() => {
-                dot?.classList.remove('loading');
-                dot?.classList.add('error');
                 if (status) status.textContent = 'GitHub sync unavailable';
             });
     })();
