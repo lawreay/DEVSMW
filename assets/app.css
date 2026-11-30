@@ -670,7 +670,6 @@ dd {
     width: min(100%, 420px);
 }
 
-body
 /* Shared password recovery screens */
 body.auth-bg {
     align-items: center;
@@ -746,7 +745,7 @@ body.auth-bg {
     color: var(--accent);
 }
 
-.admin-bg {
+body.admin-bg {
     background: var(--bg);
 }
 
