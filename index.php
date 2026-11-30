@@ -197,8 +197,8 @@ foreach ($techData as $tech) {
                 </div>
             </div>
             <ul class="news-list">
-                <li><strong>New local meetup announced</strong> — A developer event for open-source collaboration and career growth.</li>
-                <li><strong>GitHub contributions rising</strong> — Malawi developers are shipping more projects and profiles daily.</li>
+                <li><strong>New local meetup announced:</strong> A developer event for open-source collaboration and career growth.</li>
+                <li><strong>GitHub contributions rising:</strong> Malawi developers are shipping more projects and profiles daily.</li>
                 <li><strong>Skills spotlight:</strong> JavaScript, Python, Laravel, and DevOps continue to lead.</li>
             </ul>
             <div class="jobs-coming">

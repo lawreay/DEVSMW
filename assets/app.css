@@ -23,8 +23,7 @@ html {
 body {
     margin: 0;
     min-height: 100vh;
-    background: radial-gradient(circle at top left, rgba(21, 96, 106, 0.08), transparent 28%),
-                linear-gradient(180deg, #f7f9fb 0%, #e9f0f5 100%);
+    background: var(--bg);
     color: var(--text);
     font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
     line-height: 1.6;
@@ -188,7 +187,7 @@ button,
 button:hover,
 .button-link:hover {
     background: var(--accent-dark);
-    transform: translateY(-1px);
+    transform: none;
 }
 
 .hero-actions {
@@ -358,7 +357,7 @@ button:hover,
 }
 
 .bar-fill {
-    background: linear-gradient(90deg, var(--accent), var(--accent-dark));
+    background: var(--accent);
     border-radius: 999px;
     height: 100%;
 }
@@ -454,7 +453,7 @@ button[disabled] {
 }
 
 .profile-card:hover {
-    transform: translateY(-3px);
+    transform: none;
 }
 
 .card-top {
@@ -671,9 +670,83 @@ dd {
     width: min(100%, 420px);
 }
 
+/* Shared password recovery screens */
+body.auth-bg {
+    align-items: center;
+    background: var(--bg);
+    color: var(--text);
+    display: flex;
+    justify-content: center;
+    min-height: 100vh;
+    padding: 24px;
+}
+
+.auth-container {
+    margin: 0 auto;
+    max-width: 420px;
+    width: 100%;
+}
+
+.auth-bg .auth-card {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    box-shadow: none;
+    margin: 0;
+    max-width: none;
+    min-width: 0;
+    padding: 32px;
+    text-align: left;
+    width: 100%;
+}
+
+.auth-bg .auth-card h1 {
+    color: var(--text);
+    font-size: 1.75rem;
+    text-align: left;
+}
+
+.auth-bg .auth-card .subtitle,
+.auth-bg .auth-card small {
+    color: var(--muted);
+}
+
+.auth-bg .form-group {
+    display: grid;
+    gap: 8px;
+    margin-bottom: 18px;
+}
+
+.auth-bg .form-group label {
+    color: var(--text);
+    display: block;
+    font-size: 0.9rem;
+}
+
+.auth-bg .form-group input {
+    border-radius: 8px;
+}
+
+.auth-bg .button {
+    border-radius: 8px;
+    width: 100%;
+}
+
+.auth-bg .footer-links,
+.auth-bg .auth-footer-note {
+    color: var(--muted);
+    font-size: 0.9rem;
+    margin-top: 20px;
+    text-align: center;
+}
+
+.auth-bg .footer-links a,
+.auth-bg .auth-footer-note a {
+    color: var(--accent);
+}
+
 body.admin-bg {
-    background: radial-gradient(circle at top, rgba(21, 96, 106, 0.14), transparent 35%),
-                linear-gradient(180deg, #f3f6f8 0%, #dee5ea 100%);
+    background: var(--bg);
 }
 
 .auth-card h1 {
@@ -983,10 +1056,7 @@ body.profile-view {
     --profile-line-soft: #1c2621;
     --profile-faint: #74867e;
     --profile-mono: "JetBrains Mono", "SF Mono", Menlo, ui-monospace, monospace;
-    background:
-        radial-gradient(circle at 15% 0%, rgba(47, 191, 113, 0.07), transparent 45%),
-        radial-gradient(circle at 100% 20%, rgba(242, 193, 78, 0.05), transparent 40%),
-        var(--bg);
+    background: var(--bg);
     color: var(--text);
 }
 
@@ -1088,9 +1158,9 @@ body.profile-view {
 
 .profile-view .avatar-mark {
     align-items: center;
-    background: linear-gradient(145deg, var(--accent), #1c8a4c);
+    background: var(--accent);
     border-radius: 14px;
-    box-shadow: 0 6px 18px -6px rgba(47, 191, 113, 0.55);
+    box-shadow: none;
     color: #06120a;
     display: flex;
     font: 800 20px var(--profile-mono);
@@ -1145,7 +1215,7 @@ body.profile-view {
 
 .profile-view .profile-kpis div:hover {
     border-color: var(--accent);
-    transform: translateY(-2px);
+    transform: none;
 }
 
 .profile-view .profile-kpis strong {
@@ -1228,7 +1298,7 @@ body.profile-view {
 .profile-view .link-stack a:hover {
     background: rgba(47, 191, 113, 0.12);
     border-color: var(--accent);
-    transform: translateX(3px);
+    transform: none;
 }
 
 .profile-view .link-stack a:hover::after {
@@ -1242,35 +1312,6 @@ body.profile-view {
     font-size: 12px;
     gap: 7px;
     margin-top: 16px;
-}
-
-.profile-view .gh-dot {
-    background: var(--accent);
-    border-radius: 50%;
-    box-shadow: 0 0 0 3px rgba(47, 191, 113, 0.12);
-    height: 7px;
-    width: 7px;
-}
-
-.profile-view .gh-dot.loading {
-    animation: pulse 1.1s ease-in-out infinite;
-    background: var(--sun);
-    box-shadow: 0 0 0 3px rgba(242, 193, 78, 0.15);
-}
-
-.profile-view .gh-dot.error {
-    background: var(--red);
-    box-shadow: 0 0 0 3px rgba(206, 17, 38, 0.15);
-}
-
-@keyframes pulse {
-    0%, 100% {
-        opacity: 1;
-    }
-
-    50% {
-        opacity: 0.35;
-    }
 }
 
 .profile-view .profile-titlebar {
@@ -1475,8 +1516,8 @@ body.profile-view {
 
 .profile-view .project-row:hover {
     border-color: var(--accent);
-    box-shadow: 0 10px 28px -14px rgba(47, 191, 113, 0.45);
-    transform: translateY(-3px);
+    box-shadow: none;
+    transform: none;
 }
 
 .profile-view .project-row h3 {
@@ -1531,7 +1572,7 @@ body.profile-view {
 
 .profile-view .news-list li:hover {
     border-color: var(--sun);
-    transform: translateX(3px);
+    transform: none;
 }
 
 .profile-view .news-list strong {
@@ -1597,10 +1638,7 @@ body.directory-view {
     --public-line-soft: #1c2621;
     --public-faint: #74867e;
     --public-mono: "JetBrains Mono", "SF Mono", Menlo, ui-monospace, monospace;
-    background:
-        radial-gradient(circle at 15% 0%, rgba(47, 191, 113, 0.08), transparent 45%),
-        radial-gradient(circle at 100% 10%, rgba(242, 193, 78, 0.06), transparent 40%),
-        var(--bg);
+    background: var(--bg);
     color: var(--text);
 }
 
@@ -1773,7 +1811,7 @@ body.directory-view {
 .home-view .category-row a:hover {
     border-color: var(--accent);
     color: var(--text);
-    transform: translateY(-1px);
+    transform: none;
 }
 
 .home-view .hero-stats {
@@ -1806,11 +1844,11 @@ body.directory-view {
 
 .home-view .feature-card:hover {
     border-color: var(--accent);
-    transform: translateY(-3px);
+    transform: none;
 }
 
 .home-view .feature-card--accent {
-    background: linear-gradient(160deg, rgba(242, 193, 78, 0.06), var(--panel));
+    background: var(--panel);
     border-color: rgba(242, 193, 78, 0.3);
 }
 
@@ -1874,8 +1912,8 @@ body.directory-view {
 .home-view .profile-card:hover,
 .directory-view .profile-card:hover {
     border-color: var(--accent);
-    box-shadow: 0 14px 30px -16px rgba(47, 191, 113, 0.5);
-    transform: translateY(-3px);
+    box-shadow: none;
+    transform: none;
 }
 
 .home-view .card-top,
@@ -2009,8 +2047,8 @@ body.directory-view {
 }
 
 .home-view .bar-fill {
-    background: linear-gradient(90deg, var(--accent), #1c8a4c);
-    box-shadow: 0 0 10px rgba(47, 191, 113, 0.4);
+    background: var(--accent);
+    box-shadow: none;
 }
 
 .home-view .news-list,

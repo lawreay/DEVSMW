@@ -150,19 +150,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             border-radius: 3px;
             margin-top: 20px;
         }
-        .status-indicator {
-            display: inline-block;
-            width: 10px;
-            height: 10px;
-            border-radius: 50%;
-            margin-right: 8px;
-        }
-        .status-indicator.configured {
-            background: #28a745;
-        }
-        .status-indicator.not-configured {
-            background: #dc3545;
-        }
         .info-box {
             background: #d1ecf1;
             border: 1px solid #bee5eb;
